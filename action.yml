@@ -1,0 +1,34 @@
+name: BFSG-Check (Barrierefreiheit, WCAG 2.2 AA)
+description: Prüft Webseiten mit axe-core nach WCAG 2.1/2.2 AA und zeigt die Funde mit deutschen Hinweisen zur Behebung in der Job-Zusammenfassung
+author: BFSG-Radar
+branding:
+  icon: check-circle
+  color: blue
+inputs:
+  urls:
+    description: Eine oder mehrere URLs, getrennt durch Leerzeichen oder Zeilenumbruch
+    required: true
+  fail-on:
+    description: Build bricht ab dieser Stufe ab (critical, serious, moderate, minor oder never)
+    default: serious
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v7
+      with:
+        node-version: 22
+        package-manager-cache: false
+    - name: bfsg-check installieren
+      shell: bash
+      run: |
+        cd "$GITHUB_ACTION_PATH"
+        npm ci --omit=dev --no-audit --no-fund
+        npx playwright install --with-deps --only-shell chromium
+    - name: Seiten prüfen
+      shell: bash
+      env:
+        BFSG_URLS: ${{ inputs.urls }}
+        BFSG_FAIL_ON: ${{ inputs.fail-on }}
+      run: |
+        set -f
+        node "$GITHUB_ACTION_PATH/cli.js" --fail-on "$BFSG_FAIL_ON" --summary "$GITHUB_STEP_SUMMARY" -- $BFSG_URLS

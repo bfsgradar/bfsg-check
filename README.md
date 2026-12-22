@@ -32,6 +32,7 @@ https://www.example.com/
 | Option | Wirkung |
 |---|---|
 | `--json` | Ergebnis als JSON |
+| `--summary <datei>` | Bericht als Markdown an eine Datei anhängen |
 | `--fail-on <stufe>` | Exit-Code 1 ab `critical`, `serious` (Standard), `moderate` oder `minor`; `never` schaltet das ab |
 
 Exit-Codes: `0` bestanden, `1` Funde ab der gewählten Stufe, `2` Aufruf fehlerhaft oder Seite nicht prüfbar.
@@ -45,11 +46,25 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/setup-node@v4
-        with: { node-version: 22 }
-      - run: npm install github:bfsgradar/bfsg-check
-      - run: npx playwright install --with-deps chromium
-      - run: npx bfsg-check https://staging.example.com --fail-on critical
+      - uses: bfsgradar/bfsg-check@v1
+        with:
+          urls: |
+            https://staging.example.com
+            https://staging.example.com/warenkorb
+          fail-on: critical
+```
+
+Die Funde stehen als Tabelle mit Behebung in der Zusammenfassung des Jobs. `fail-on` hat dieselben Stufen wie im Terminal, Standard ist `serious`.
+
+In anderen CI-Systemen, zum Beispiel GitLab:
+
+```yaml
+barrierefreiheit:
+  image: node:22
+  script:
+    - npm install github:bfsgradar/bfsg-check
+    - npx playwright install --with-deps chromium
+    - npx bfsg-check https://staging.example.com --fail-on critical
 ```
 
 ## Was der Check kann und was nicht

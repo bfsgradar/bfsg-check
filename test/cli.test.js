@@ -1,5 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import http from 'node:http';
 import { execFile } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -28,6 +31,16 @@ test('Exit-Codes, Fehlalarm-Filter und Ausgabe', { concurrency: true }, async (t
       assert.equal(code, 1); assert.match(out, /Bilder ohne Alternativtext/); assert.match(out, /Sichtbarer Text weicht/); assert.match(out, /Kein Link zu einer Barrierefreiheitserklärung/);
     }),
     t.test('--fail-on never: 0', async () => assert.equal((await run('--fail-on', 'never', `${base}/bad`)).code, 0)),
+    t.test('--summary: Markdown mit allen Seiten in Reihenfolge, HTML maskiert', async () => {
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bfsg-'));
+      const file = path.join(dir, 'summary.md');
+      const { code } = await run('--summary', file, '--', `${base}/bad`, `${base}/weg`, `${base}/ok`);
+      const text = fs.readFileSync(file, 'utf8');
+      fs.rmSync(dir, { recursive: true });
+      assert.equal(code, 2);
+      assert.match(text, /\/bad[^]*\| kritisch \| Bilder ohne Alternativtext \| 1 \|[^]*\/weg[^]*Nicht prüfbar: HTTP 404[^]*\/ok[^]*Keine automatisch/);
+      assert.doesNotMatch(text, /<img/);
+    }),
     t.test('404: 2', async () => assert.equal((await run(`${base}/weg`)).code, 2)),
     t.test('ohne URL und mit falscher Stufe: 2', async () => { assert.equal((await run()).code, 2); assert.equal((await run('--fail-on', 'x', base)).code, 2); }),
   ]);
