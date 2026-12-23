@@ -1,5 +1,5 @@
 name: BFSG-Check (Barrierefreiheit, WCAG 2.2 AA)
-description: Prüft Webseiten mit axe-core nach WCAG 2.1/2.2 AA und zeigt die Funde mit deutschen Hinweisen zur Behebung in der Job-Zusammenfassung
+description: Prüft Webseiten mit axe-core nach WCAG 2.1/2.2 AA, Funde mit deutschen Hinweisen zur Behebung in der Job-Zusammenfassung
 author: BFSG-Radar
 branding:
   icon: check-circle
