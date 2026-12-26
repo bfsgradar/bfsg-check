@@ -11,6 +11,9 @@ inputs:
   fail-on:
     description: Build bricht ab dieser Stufe ab (critical, serious, moderate, minor oder never)
     default: serious
+  lang:
+    description: Sprache der Ausgabe (de oder en) / output language
+    default: de
 runs:
   using: composite
   steps:
@@ -29,6 +32,7 @@ runs:
       env:
         BFSG_URLS: ${{ inputs.urls }}
         BFSG_FAIL_ON: ${{ inputs.fail-on }}
+        BFSG_LANG: ${{ inputs.lang }}
       run: |
         set -f
-        node "$GITHUB_ACTION_PATH/cli.js" --fail-on "$BFSG_FAIL_ON" --summary "$GITHUB_STEP_SUMMARY" -- $BFSG_URLS
+        node "$GITHUB_ACTION_PATH/cli.js" --lang "$BFSG_LANG" --fail-on "$BFSG_FAIL_ON" --summary "$GITHUB_STEP_SUMMARY" -- $BFSG_URLS

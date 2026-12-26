@@ -2,7 +2,9 @@
 
 Barrierefreiheits-Check für Onlineshops und Websites im Terminal und in der CI. Prüft im echten Browser (Chromium) mit [axe-core](https://github.com/dequelabs/axe-core) nach WCAG 2.1/2.2 A und AA und erklärt die Funde auf Deutsch, mit einem Vorschlag zur Behebung.
 
-*English: accessibility check (WCAG 2.1/2.2 AA) for the terminal and CI, with German explanations and fixes. Runs locally, no telemetry.*
+Dazu misst er, ob die Seite bei 400 % Zoom quer scrollt (WCAG 1.4.10). Dafür hat axe-core keine Regel.
+
+*[English version](README.en.md): use `--lang en` for English output.*
 
 ## Benutzen
 
@@ -31,6 +33,7 @@ https://www.example.com/
 
 | Option | Wirkung |
 |---|---|
+| `--lang en` | Ausgabe auf Englisch, Standard ist Deutsch |
 | `--json` | Ergebnis als JSON |
 | `--summary <datei>` | Bericht als Markdown an eine Datei anhängen |
 | `--fail-on <stufe>` | Exit-Code 1 ab `critical`, `serious` (Standard), `moderate` oder `minor`; `never` schaltet das ab |
@@ -54,7 +57,7 @@ jobs:
           fail-on: critical
 ```
 
-Die Funde stehen als Tabelle mit Behebung in der Zusammenfassung des Jobs. `fail-on` hat dieselben Stufen wie im Terminal, Standard ist `serious`.
+Die Funde stehen als Tabelle mit Behebung in der Zusammenfassung des Jobs. `fail-on` hat dieselben Stufen wie im Terminal, Standard ist `serious`. Mit `lang: en` erscheint der Bericht auf Englisch.
 
 In anderen CI-Systemen, zum Beispiel GitLab:
 
@@ -71,6 +74,7 @@ barrierefreiheit:
 
 - Er läuft vollständig auf Ihrem Rechner. Es werden keine Ergebnisse oder Nutzungsdaten gesendet, auch nicht an uns.
 - Er prüft nur die angegebenen Seiten und folgt keinen Links.
+- Querscrollen meldet er ab 20 px Überstand bei 320 px Breite, mit der Stufe `moderate`. Mit der Standardeinstellung bricht der Build deshalb nicht ab, mit `--fail-on moderate` schon. Karten und Datentabellen dürfen quer scrollen, am besten in einem eigenen Scrollbereich; diesen zählt der Check nicht mit.
 - Er meldet zusätzlich, wenn kein Link zu einer Barrierefreiheitserklärung zu finden ist.
 - Bekannte Fehlalarme filtert er heraus, etwa Text in Klammern bei WCAG 2.5.3 (in axe-core 4.14.1, [dort bereits geändert](https://github.com/dequelabs/axe-core/pull/5499)).
 - Automatische Tests finden nur einen Teil der Barrieren. Tastaturbedienung, Screenreader und Verständlichkeit müssen Sie von Hand prüfen. Ein Ergebnis ohne Funde ist kein Nachweis, dass eine Seite das Barrierefreiheitsstärkungsgesetz (BFSG) erfüllt, und keine Rechtsberatung.
